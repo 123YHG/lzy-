@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<title>事件视界 · 引力剧场</title>
+<style>/*STYLE*/</style>
+</head>
+<body data-mode="free">
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="symbols">
+<defs>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="i-shutter" viewBox="0 0 24 24"><path d="M5 6.75h2.4l1.35-2.4h6.5l1.35 2.4H19a2.25 2.25 0 0 1 2.25 2.25v8.5A2.25 2.25 0 0 1 19 19.75H5a2.25 2.25 0 0 1-2.25-2.25V9A2.25 2.25 0 0 1 5 6.75Z"/><circle cx="12" cy="13" r="4.05"/></symbol>
+<symbol id="i-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="m16.8 7.2-3.25 6.35-6.35 3.25 3.25-6.35Z"/><circle cx="12" cy="12" r=".72" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5.4q0-2.3 2.05-1.18l12 6.64q1.8 1.14 0 2.28l-12 6.7Q6 21 6 18.6Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 16l4-4 2 2 2-2 2 2"/><circle cx="15" cy="8" r="1.25"/></symbol>
+<symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5.75" y="1.9" width="12.5" height="20" rx="6.25"/><path d="M12 6v4.5"/></symbol>
+</defs>
+</svg>
+<main>
+  <canvas id="space" aria-label="黑洞与旋转的吸积盘。拖动旋转，滚轮缩放。方向键转动镜头，H 隐藏界面。"></canvas>
+  <div id="shade"></div>
+  <header class="chrome">
+    <button id="logo" aria-label="返回初始视角" title="返回初始视角 (R)">
+      <svg viewBox="0 0 60 44" aria-hidden="true" class="mark">
+        <g fill="none" stroke="currentColor" transform="rotate(-24 30 22)">
+          <path d="M15 20a15 15 0 0 1 29-2M45 24a15 15 0 0 1-29 2" stroke-width="2.7"/>
+          <ellipse cx="30" cy="22" rx="28" ry="4.6" stroke-width="1.6"/>
+          <path d="M19 20a11 11 0 0 1 21-2M41 24a11 11 0 0 1-21 2" stroke-width="1" opacity=".82"/>
+        </g>
+      </svg>
+      <span>引力剧场</span>
+    </button>
+    <nav aria-label="播放与显示">
+      <button class="glass" id="sound" aria-label="开启声音" aria-pressed="false" title="开启声音 (M)">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="soundText">开启声音</span>
+      </button>
+      <button class="glass round" id="stop" aria-label="暂停动画" title="暂停动画 (空格)"><svg><use href="#i-pause"/></svg></button>
+      <button class="glass round" id="snap" aria-label="保存当前画面" title="保存无界面壁纸 (S)"><svg><use href="#i-shutter"/></svg></button>
+      <button class="glass round" id="full" aria-label="进入全屏" title="进入全屏 (F)"><svg><use href="#i-full"/></svg></button>
+    </nav>
+  </header>
+  <section class="intro chrome home" aria-label="事件视界">
+    <div class="translation" lang="en"><span></span>Event Horizon</div>
+    <h1>事件视界</h1>
+    <div class="actions">
+      <button id="fly" class="mainButton"><svg><use href="#i-play"/></svg>开始飞越</button>
+      <button id="guide" class="linkButton"><svg><use href="#i-guide"/></svg>观测指南</button>
+    </div>
+  </section>
+  <div class="hint chrome home"><svg><use href="#i-mouse"/></svg><span>拖动旋转</span><b></b><span id="zoomHint">滚轮缩放</span></div>
+  <aside id="views" class="chrome home" aria-label="选择视角">
+    <button id="meter" aria-label="还原初始视角" title="点击还原视角 (R)">
+      <svg viewBox="0 0 128 128" class="instrument" aria-hidden="true">
+        <g id="ticks"></g>
+        <g id="planet">
+          <circle cx="64" cy="64" r="21" opacity=".78"/>
+          <ellipse cx="64" cy="64" rx="46" ry="6" id="discOrbit"/>
+          <ellipse cx="64" cy="64" rx="37" ry="4" opacity=".45" id="innerOrbit"/>
+          <path d="M64 36v-6M64 92v6" opacity=".66"/>
+          <circle r="2.7" id="locator" fill="currentColor" stroke="none"/>
+        </g>
+        <g transform="translate(64 64)" fill="currentColor" stroke="none"><path id="arrow" d="M-3-64H3L0-59Z"/></g>
+      </svg>
+    </button>
+    <div class="switch">
+      <button class="flat prev" aria-label="上个视角"><svg><use href="#i-right"/></svg></button>
+      <span id="lens" aria-live="polite">经典侧视</span>
+      <button class="flat next" aria-label="下个视角"><svg><use href="#i-right"/></svg></button>
+    </div>
+  </aside>
+  <section class="tour chrome" hidden aria-label="飞越控制">
+    <button class="return light"><svg><use href="#i-back"/></svg>退出飞越</button>
+    <div class="transport">
+      <button class="flat" id="play" aria-label="暂停飞越"><svg><use href="#i-pause"/></svg></button>
+      <span id="elapsed">00:00</span>
+      <input type="range" id="seek" min="0" max="36" step=".02" value="0" aria-label="飞越进度">
+      <span>00:36</span>
+    </div>
+    <button class="flat" id="hide" aria-label="隐藏界面" title="隐藏界面 (H)">纯享</button>
+  </section>
+  <section class="read chrome" hidden aria-label="观测指南">
+    <button class="return light"><svg><use href="#i-back"/></svg>退出指南</button>
+    <div class="step" aria-live="polite">
+      <div class="folio"></div><h2></h2><p></p>
+    </div>
+    <div class="actions">
+      <button class="round glass" id="before" aria-label="上一处"><svg><use href="#i-back"/></svg></button>
+      <button class="glass bend" id="bend" hidden aria-pressed="true">关闭光线偏折</button>
+      <button class="nextStep mainButton"><span>下一处</span><svg><use href="#i-next"/></svg></button>
+    </div>
+  </section>
+  <div id="pin" class="chrome" hidden><div class="pinDot"></div><div class="pointer"></div><span></span></div>
+  <div id="note" role="status"></div>
+  <aside id="fallback" hidden><h2>事件视界</h2><p>实时画面需要 WebGL 2。请使用开启硬件加速的 Chrome 或 Edge，也可以观看同目录的飞越短片。</p><a href="飞越黑洞.mp4">播放飞越短片</a></aside>
+</main>
+<script>/*APP*/</script>
+</body>
+</html>

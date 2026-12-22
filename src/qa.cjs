@@ -1,0 +1,50 @@
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('url');
+const path=require('path'),fs=require('fs');
+const home=path.resolve(__dirname,'../事件视界.html');
+const out=path.resolve(__dirname,'../output/playwright');
+fs.mkdirSync(out,{recursive:true});
+const channel=process.argv[2]||'chrome';
+(async()=>{
+const b=await chromium.launch({channel,headless:true,args:['--enable-gpu']});
+let issues=[];
+try{
+ const p=await b.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
+ p.on('console', m=>{if(m.type()==='error')issues.push(m.text().slice(0,300))});p.on('pageerror',e=>issues.push(e.message));
+ p.on('request',r=>{if(r.url().startsWith('http'))issues.push('external request')});
+ const shot=async(name,delay=100)=>{await p.waitForTimeout(delay); await p.screenshot({path:out+'/'+name+'.png'});};
+ await p.goto(pathToFileURL(home).href);
+ console.log(channel,await p.locator('body').getAttribute('class'),issues);
+ 
+ await shot('home',540);
+ if(issues.length)throw Error('failed to render');
+ const click=async s=>p.locator(s).click({timeout:3000});
+ await click('#stop');await click('.next');await shot('north',1950);
+ await click('#guide');await shot('read1',1850);
+ await click('.nextStep');await shot('read2',1810);
+ await p.keyboard.press('Escape');
+ await p.setViewportSize({width:390,height:844});
+ await shot('phone',1400);
+ await click('#guide'); await click('.nextStep');await click('.nextStep');await shot('phoneread',1770);
+ await click('#bend');await shot('contrast',1520);
+ await p.setViewportSize({width:1366,height:768});await shot('contrastwide',555);
+ await click('#bend');await shot('lenswide',1490);
+ await p.keyboard.press('Escape');
+ await p.setViewportSize({width:1280,height:720});
+ await p.waitForTimeout(1900);
+ await click('#fly');await shot('trip',1250);
+ console.log('Sound:',await p.locator('#sound').getAttribute('aria-pressed'));
+ await click('#play'); await p.locator('#seek').press('End');await shot('end',300);
+ console.log('Seek:',await p.locator('#elapsed').textContent());
+ await click('.tour .return'); await click('#sound');
+ await p.waitForTimeout(2000);
+ await p.mouse.move(600,275);await p.mouse.down();await p.mouse.move(875,380,{steps:7});await p.mouse.up();await p.mouse.wheel(0,-150);
+ await p.waitForTimeout(670);
+ console.log('angle:',await p.locator('#lens').textContent());
+ await click('#full');await p.waitForTimeout(460);console.log('fullscreen:',await p.locator('#full').getAttribute('aria-label'));await click('#full');
+ const download=p.waitForEvent('download',{timeout:8500});await click('#snap');const file=await download;
+ console.log('Saved:',file.suggestedFilename(),fs.statSync(await file.path()).size);
+ await p.keyboard.press('r');await p.keyboard.press('h');await shot('clean',2600);
+ console.log('ERRORS',issues);
+}finally{await b.close()}
+})();
